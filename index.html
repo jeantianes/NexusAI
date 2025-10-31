@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Message bubble styles */
+        .message-bubble {
+            padding: 10px 15px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+            max-width: 85%; /* Slightly wider */
+            word-wrap: break-word;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fade-in 0.3s ease-out forwards;
+            line-height: 1.4;
+        }
+        
+        /* General bot message style */
+        .bot-message {
+            background-color: #e5e5ea; /* Gray bubble */
+            color: black;
+            align-self: flex-start; /* Align to the left */
+        }
+        
+        .user-message {
+            background-color: #007aff; /* Blue bubble */
+            color: white;
+            align-self: flex-end; /* Align to the right */
+        }
+        
+        .message-bubble img {
+            max-width: 100%;
+            border-radius: 15px;
+            margin-bottom: 8px;
+            border: 1px solid #c8c8c8;
+        }
+        
+        /* Styles for recipe lists */
+        .bot-message ul, .bot-message ol {
+            margin-left: 20px;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        .bot-message ul li {
+            list-style-type: disc;
+        }
+        .bot-message ol li {
+            list-style-type: decimal;
+            margin-bottom: 4px;
+        }
+
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* iMessage-style typing bubble */
+        .typing-bubble {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-radius: 20px;
+            background-color: #e5e5ea;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+        }
+        .typing-bubble .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #b0b0b0;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+        .typing-bubble .dot:nth-child(1) { animation-delay: 0.0s; }
+        .typing-bubble .dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-bubble .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-4px); }
+        }
+        
+        /* Glowing button animation */
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px #0ea5e9, 0 0 10px #0ea5e9; }
+            50% { box-shadow: 0 0 20px #0ea5e9, 0 0 30px #0ea5e9; }
+        }
+        .glow-button {
+            animation: glow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 flex items-center justify-center min-h-screen p-4">
+
+    <!-- =========== LANDING PAGE =========== -->
+    <div id="landing-page" class="w-full max-w-5xl text-center">
+        <!-- New Logo -->
+        <div class="flex justify-center items-center mb-4">
+            <svg class="w-20 h-20 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 4.5a4.5 4.5 0 110-9 4.5 4.5 0 010 9z" />
+            </svg>
+        </div>
+
+        <h1 class="text-6xl font-bold text-white mb-4">
+            Welcome to <span class="text-blue-400">Nexus AI</span>
+        </h1>
+        <p class="text-2xl text-gray-400 mb-12">Your intelligent partner for questions and tasks.</p>
+
+        <div class="mb-12">
+            <h2 class="text-3xl font-semibold text-white mb-6">Features</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Feature 1: Web Search -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-all">
+                    <h3 class="text-xl font-bold text-blue-400 mb-2">Web Search</h3>
+                    <p class="text-gray-400">Access summarized information from the web to answer your questions.</p>
+                </div>
+                <!-- Feature 2: Live Weather -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-all">
+                    <h3 class="text-xl font-bold text-blue-400 mb-2">Live Weather</h3>
+                    <p class="text-gray-400">Get simple, real-time weather forecasts for any city.</p>
+                </div>
+                <!-- Feature 3: Dictionary -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-all">
+                    <h3 class="text-xl font-bold text-blue-400 mb-2">Dictionary</h3>
+                    <p class="text-gray-400">Find definitions for words with natural language (e.g., "what does... mean").</p>
+                </div>
+                <!-- Feature 4: Math Solver -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-all">
+                    <h3 class="text-xl font-bold text-blue-400 mb-2">Instant Math</h3>
+                    <p class="text-gray-400">Solves math problems found anywhere in your sentences.</p>
+                </div>
+                <!-- Feature 5: Date & Time -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-all">
+                    <h3 class="text-xl font-bold text-blue-400 mb-2">Date & Time</h3>
+                    <p class="text-gray-400">Ask for the current date, time, or both.</p>
+                </div>
+                <!-- Feature 6: Recipe Finder -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-all">
+                    <h3 class="text-xl font-bold text-blue-400 mb-2">Recipe Finder</h3>
+                    <p class="text-gray-400">Ask "how to make..." to get step-by-step recipes with photos.</p>
+                </div>
+                <!-- Feature 7: How-To Guides -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-all">
+                    <h3 class="text-xl font-bold text-blue-400 mb-2">How-To Guides</h3>
+                    <p class="text-gray-400">Get step-by-step help for common tasks like "how to tie a tie."</p>
+                </div>
+                <!-- Feature 8: Jokes API -->
+                <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-all">
+                    <h3 class="text-xl font-bold text-blue-400 mb-2">Jokes API</h3>
+                    <p class="text-gray-400">Can pull a random joke from the web when you need a laugh.</p>
+                </div>
+            </div>
+        </div>
+
+        <button id="launch-button" class="bg-blue-600 text-white font-bold py-4 px-10 rounded-full text-xl hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500 transition-all duration-300 transform hover:scale-105 glow-button">
+            Launch Nexus AI
+        </button>
+    </div>
+
+    <!-- =========== CHATBOT UI (Hidden by default) =========== -->
+    <div id="chatbot-ui" class="w-full max-w-2xl hidden">
+        <div class="text-center mb-6">
+            <h1 class="text-4xl font-bold text-white">Nexus AI</h1>
+            <p class="text-lg text-gray-400">Your intelligent partner for questions and tasks.</p>
+        </div>
+
+        <!-- Chat Section -->
+        <div class="bg-gray-800 p-6 rounded-lg shadow-xl flex flex-col" style="height: 80vh;">
+            <div class="flex justify-between items-center border-b border-gray-600 pb-2 mb-4">
+                <button id="back-button" class="text-gray-400 hover:text-white hover:bg-gray-700 rounded-full p-1.5 transition-all" title="Back to landing page">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                </button>
+                <h2 class="text-2xl font-semibold text-white">Chat</h2>
+                <button id="clear-chat-button" class="text-gray-400 hover:text-white hover:bg-gray-700 rounded-full p-1.5 transition-all" title="Clear chat history">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="chat-log" class="w-full h-full bg-gray-900 border border-gray-700 rounded-md p-3 text-gray-200 overflow-y-auto mb-4 flex-grow flex flex-col space-y-2">
+                <!-- Welcome Messages -->
+                <div class="message-bubble bot-message">
+                    Hello! Try "hi" or ask me about "Earth". You can also try math, like "5 * 10".
+                </div>
+                <div class="message-bubble bot-message" style="opacity: 0.75;">
+                    (I search the web for answers, so please check your spelling for the best results!)
+                </div>
+            </div>
+
+            <!-- Bot Status Area -->
+            <div id="bot-status-area" class="h-10 flex items-center px-2">
+                <div id="status-text" class="text-sm text-gray-400"></div>
+                <div id="bot-typing" class="typing-bubble" style="display: none;">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+
+            <!-- Slider Control -->
+            <div class="mb-4">
+                <label for="length-slider" class="block text-sm font-medium text-gray-300 mb-1">Answer Length: <span id="length-value" class="font-bold">3</span> sentences</label>
+                <input id="length-slider" type="range" min="1" max="5" value="3" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+            </div>
+
+            <!-- Input Section -->
+            <div class="flex space-x-2">
+                <input type="text" id="chat-input" class="flex-grow bg-gray-700 border border-gray-600 rounded-md p-2 text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Type your message...">
+                <button id="send-button" class="bg-blue-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105">
+                    Send
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const landingPage = document.getElementById('landing-page');
+        const chatbotUI = document.getElementById('chatbot-ui');
+        const launchButton = document.getElementById('launch-button');
+        const backButton = document.getElementById('back-button');
+        
+        const chatLog = document.getElementById('chat-log');
+        const chatInput = document.getElementById('chat-input');
+        const sendButton = document.getElementById('send-button');
+        const botTyping = document.getElementById('bot-typing');
+        const lengthSlider = document.getElementById('length-slider');
+        const lengthValue = document.getElementById('length-value');
+        const statusText = document.getElementById('status-text');
+        const clearChatButton = document.getElementById('clear-chat-button');
+
+        // --- Bot Knowledge Base ---
+
+        // 1. Simple Greetings & Phrases
+        const rules = {
+            "hello": {
+                short: "Hi there! How can I help?",
+                long: "Hello! It's nice to chat with you. I'm ready for your questions about math, the web, or definitions."
+            },
+            "hi": {
+                short: "Hello!",
+                long: "Hi there! I'm Nexus AI. Feel free to ask me to solve math, define a word, or search the web."
+            },
+            "how are you": {
+                short: "I'm a bot, but I'm running perfectly!",
+                long: "I'm functioning at full capacity! Ready to help you with any tasks or questions you might have."
+            },
+            "bye": {
+                short: "Goodbye!",
+                long: "Goodbye! Have a great day. Feel free to come back and chat any time."
+            },
+            "thanks": {
+                short: "You're welcome!",
+                long: "You are very welcome! I'm happy to help. Is there anything else I can do for you?"
+            },
+            "thank you": {
+                short: "You're welcome!",
+                long: "You are very welcome! I'm happy to help. Is there anything else I can do for you?"
+            },
+            "yes": {
+                short: "Okay!",
+                long: "Alright, got it!"
+            },
+            "no": {
+                short: "Okay.",
+                long: "Alright, no problem."
+            },
+            "what is your name": {
+                short: "I'm Nexus AI!",
+                long: "You can call me Nexus AI. I'm your intelligent partner for questions and tasks."
+            },
+            "what's your name": {
+                short: "I'm Nexus AI!",
+                long: "You can call me Nexus AI. I'm your intelligent partner for questions and tasks."
+            }
+        };
+
+        // 2. Keyword-based Knowledge
+        const knowledge = {
+            "planet": {
+                short: "A planet is a large object that orbits a star, like Earth orbiting the Sun.",
+                long: "A planet is a celestial body that orbits a star, is large enough to be rounded by its own gravity, and has cleared its orbital path of debris. Our solar system has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune."
+            },
+            "earth": {
+                short: "Earth is the third planet from the Sun and the only one known to support life.",
+                long: "Earth is our home, the third planet from theSun. It's the only place in the universe known to harbor life. It has one moon, a breathable atmosphere, and vast oceans of liquid water."
+            }
+        };
+        
+        // 3. How-To Guides
+        const howToGuides = {
+            "tie a tie": {
+                title: "How to Tie a Simple Knot (Four-in-Hand):",
+                guide: `
+                    <ol>
+                        <li>Start with the wide end of the tie on your right, about a foot below the narrow end.</li>
+                        <li>Cross the wide end over the narrow end.</li>
+                        <li>Bring the wide end back *under* the narrow end.</li>
+                        <li>Bring the wide end over the narrow end again.</li>
+                        <li>Pull the wide end up *through* the loop around your neck.</li>
+                        <li>Pass the wide end down *through* the small knot you've just made in the front.</li>
+                        <li>Tighten the knot and pull it up to your collar.</li>
+                    </ol>
+                `
+            },
+            "flat tire": {
+                title: "How to Change a Flat Tire:",
+                guide: `
+                    <p><strong>Note:</strong> Ensure you are in a safe location, away from traffic, on a flat surface.</p>
+                    <ol>
+                        <li>Apply the parking brake and put wheel chocks under the good tires.</li>
+                        <li>Remove the hubcap and loosen the lug nuts (don't remove them yet).</li>
+                        <li>Place the jack under the car's frame and raise the car until the flat tire is off the ground.</li>
+                        <li>Unscrew and remove the lug nuts completely.</li>
+                        <li>Pull the flat tire straight off and replace it with the spare.</li>
+                        <li>Put the lug nuts back on and tighten them by hand.</li>
+                        <li>Lower the car slightly until the tire touches the ground, then use the wrench to tighten the nuts fully in a star pattern.</li>
+                        <li>Lower the car the rest of the way and put your tools away.</li>
+                    </ol>
+                `
+            }
+        };
+
+        // 4. Stop words for smart searching
+        const STOP_WORDS = [
+            "a", "an", "the", "what", "is", "are", "tell", "me", "about", "who", 
+            "when", "where", "why", "how", "define", "do", "you", "know", 
+            "can", "please", "of", "for", "in", "on", "does", "mean", "definition",
+            "weather", "recipe", "make", "fix", "to", "i", "need", "help",
+            "in", "at", "the", "for", "a", "an" // Expanded for flexibility
+        ];
+        
+        // 5. Simple Thesaurus for paraphrasing
+        const PARAPHRASE_WORDS = ["big", "small", "many", "good", "said", "known", "world", "people"];
+
+        // --- Helper Functions ---
+
+        /**
+         * Appends a new message bubble to the chat log.
+         * @param {string} text - The text message. Can be plain text or HTML.
+         * @param {string} sender - 'user' or 'bot'.
+         * @param {string} [imageUrl] - Optional URL of an image to display.
+         */
+        function appendMessage(text, sender, imageUrl = null) {
+            const messageDiv = document.createElement('div');
+            // This now correctly adds 'bot-message' for bot senders
+            messageDiv.className = `message-bubble ${sender === 'user' ? 'user-message' : 'bot-message'}`;
+            
+            let content = '';
+            
+            if (imageUrl) {
+                content += `<img src="${imageUrl}" alt="Bot Image" onerror="this.style.display='none'">`; // Hide on error
+            }
+            
+            content += `<div>${text}</div>`; // Use innerHTML to render formatted lists
+            messageDiv.innerHTML = content;
+            
+            chatLog.appendChild(messageDiv);
+            chatLog.scrollTop = chatLog.scrollHeight; // Auto-scroll
+        }
+
+        /**
+         * Schedules a bot response after a 7-second delay.
+         * @param {string} messageText - The text to display.
+         * @param {string} status - The text to show while loading.
+         * @param {string} [imageUrl] - Optional image URL.
+         */
+        function scheduleBotResponse(messageText, status, imageUrl = null) {
+            showBotActivity(status);
+            setTimeout(() => {
+                hideBotActivity();
+                appendMessage(messageText, 'bot', imageUrl);
+            }, 7000);
+        }
+        
+        /**
+         * Simulates paraphrasing by randomly swapping words with synonyms from an API.
+         * @param {string} text - The text to paraphrase.
+         */
+        async function paraphrase(text) {
+            let words = text.split(' ');
+            let wordsToSwap = words.filter(word => PARAPHRASE_WORDS.includes(word.toLowerCase().replace(/[.,!?;:]$/, '')));
+            
+            // Only swap a few words to keep it subtle
+            let swappedCount = 0;
+            const maxSwaps = 2;
+
+            for (let i = 0; i < words.length && swappedCount < maxSwaps; i++) {
+                const punctuation = words[i].match(/[.,!?;:]$/);
+                const cleanWord = words[i].replace(/[.,!?;:]$/, '').toLowerCase();
+
+                if (PARAPHRASE_WORDS.includes(cleanWord) && Math.random() > 0.5) {
+                    console.log(`Paraphraser: Attempting to swap '${cleanWord}'`);
+                    try {
+                        const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${cleanWord}`);
+                        if (!response.ok) throw new Error('API request failed');
+                        
+                        const data = await response.json();
+                        // Find synonyms
+                        const synonyms = data[0]?.meanings[0]?.synonyms;
+                        
+                        if (synonyms && synonyms.length > 0) {
+                            let newWord = synonyms[Math.floor(Math.random() * synonyms.length)].split(' ')[0]; // Pick first word of synonym phrase
+                            
+                            // Restore original capitalization if needed
+                            if (words[i][0] === words[i][0].toUpperCase()) {
+                                newWord = newWord.charAt(0).toUpperCase() + newWord.slice(1);
+                            }
+                            
+                            console.log(`Paraphraser: Swapped '${cleanWord}' with '${newWord}'`);
+                            words[i] = newWord + (punctuation ? punctuation[0] : '');
+                            swappedCount++;
+                        }
+                    } catch (error) {
+                        console.error(`Paraphraser: Error fetching synonyms: ${error.message}`);
+                        // Fail silently and just use the original word
+                    }
+                }
+            }
+            return words.join(' ');
+        }
+        
+        /**
+         * Shows the bot typing bubble and status text.
+         * @param {string} text - The status text to display.
+         */
+        function showBotActivity(text) {
+            statusText.textContent = text;
+            botTyping.style.display = 'inline-flex';
+            botTyping.style.opacity = 1;
+        }
+
+        /**
+         * Hides the bot typing bubble and clears status text.
+         */
+        function hideBotActivity() {
+            statusText.textContent = '';
+            botTyping.style.opacity = 0;
+            setTimeout(() => { botTyping.style.display = 'none'; }, 200);
+        }
+
+        /**
+         * Selects the correct length version of a pre-built answer.
+         * @param {object} response - The response object with {short, long}.
+         */
+        function getLengthResponse(response) {
+            const desiredLength = parseInt(lengthSlider.value);
+            return (desiredLength <= 2) ? response.short : response.long;
+        }
+
+        /**
+         * Solves simple math equations from a string.
+         * @param {string} input - The user's input string.
+         */
+        function solveMath(input) {
+            // Regex to find simple equations like "5 * 10" or "100 / 2"
+            // It allows integers and basic operators: +, -, *, /
+            const mathRegex = /(\d+)\s*([*+\-/])\s*(\d+)/;
+            const match = input.match(mathRegex);
+
+            if (match) {
+                const num1 = parseInt(match[1]);
+                const operator = match[2];
+                const num2 = parseInt(match[3]);
+                
+                let result;
+                switch (operator) {
+                    case '+':
+                        result = num1 + num2;
+                        break;
+                    case '-':
+                        result = num1 - num2;
+                        break;
+                    case '*':
+                        result = num1 * num2;
+                        break;
+                    case '/':
+                        if (num2 === 0) return "I can't divide by zero!";
+                        result = num1 / num2;
+                        break;
+                    default:
+                        return null; // Not a valid operation
+                }
+                return `${match[0]} = ${result}`;
+            }
+            return null; // No math found
+        }
+        
+        /**
+         * Gets the current time.
+         */
+        function getTime() {
+             const now = new Date();
+             const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+             return {
+                short: `The time is ${timeString}.`,
+                long: `Right now, the time is ${timeString}.`
+             };
+        }
+        
+        /**
+         * Gets the current date.
+         */
+        function getDate() {
+            const now = new Date();
+            const dateString = now.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            return {
+                short: `Today is ${dateString}.`,
+                long: `The full date today is ${dateString}.`
+            };
+        }
+        
+        /**
+         * Finds a how-to guide.
+         */
+        function findHowTo(input) {
+            for (const key in howToGuides) {
+                if (input.includes(key)) {
+                    return howToGuides[key];
+                }
+            }
+            return null;
+        }
+
+        /**
+         * Cleans the user input to find a good search query.
+         * @param {string} input - The user's raw input.
+         * @param {Array<string>} [removeWords] - Optional array of words to remove.
+         */
+        function getSearchQuery(input, removeWords = []) {
+            let words = input.toLowerCase().split(/\s+/); // Split by spaces
+            let allStopWords = [...STOP_WORDS, ...removeWords];
+            // Filter out all stop words
+            let queryWords = words.filter(word => !allStopWords.includes(word));
+            // Rejoin the remaining words
+            let query = queryWords.join(' ').replace(/[?.,!]/g, ''); // Remove punctuation
+            return query;
+        }
+        
+        // --- API Fetching Functions ---
+
+        /**
+         * Fetches a definition from the free dictionary API.
+         * @param {string} word - The word to define.
+         */
+        async function fetchDefinition(word) {
+            const status = `Defining "${word}"...`;
+            console.log("Dictionary: Searching for:", word);
+            showBotActivity(status); // Show activity immediately
+            try {
+                const response = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`);
+                if (!response.ok) throw new Error('Word not found');
+                
+                const data = await response.json();
+                const firstMeaning = data[0]?.meanings[0];
+                const definition = firstMeaning?.definitions[0]?.definition;
+                const partOfSpeech = firstMeaning?.partOfSpeech;
+
+                if (definition) {
+                    scheduleBotResponse(`<strong>${word}</strong> <i>(${partOfSpeech})</i>: ${definition}`, status);
+                } else {
+                    scheduleBotResponse(`Sorry, I couldn't find a clear definition for "${word}".`, status);
+                }
+            } catch (error) {
+                console.error("Dictionary Error:", error);
+                scheduleBotResponse(`Sorry, I couldn't find a definition for "${word}".`, status);
+            }
+            // No hideBotActivity() here, scheduleBotResponse handles it
+        }
+        
+        /**
+         * Fetches weather from the free weather API.
+         * @param {string} city - The city to get weather for.
+         */
+        async function fetchWeather(city) {
+            const status = `Getting weather for ${city}...`;
+            console.log("Weather: Searching for:", city);
+            showBotActivity(status);
+            try {
+                // We use a free, open-source proxy to bypass CORS issues with wttr.in
+                const response = await fetch(`https://api.allorigins.win/raw?url=https://wttr.in/${encodeURIComponent(city)}?format=j1`);
+                if (!response.ok) throw new Error('City not found');
+                
+                const data = await response.json();
+                const current = data.current_condition[0];
+                const weather = `It's currently ${current.weatherDesc[0].value} and ${current.temp_C}°C in ${data.nearest_area[0].areaName[0].value}.`;
+                
+                scheduleBotResponse(weather, status);
+                
+            } catch (error) {
+                console.error("Weather Error:", error);
+                scheduleBotResponse(`Sorry, I couldn't find the weather for "${city}". Please check the spelling.`, status);
+            }
+        }
+        
+        /**
+         * Fetches a random joke.
+         */
+        async function fetchJoke() {
+            const status = "Finding a joke...";
+            console.log("Jokes: Fetching a joke...");
+            showBotActivity(status);
+            try {
+                const response = await fetch('https://official-joke-api.appspot.com/random_joke');
+                if (!response.ok) throw new Error('API failed');
+                
+                const data = await response.json();
+                
+                // Schedule the setup
+                setTimeout(() => {
+                    appendMessage(data.setup, 'bot');
+                    hideBotActivity(); // Hide loading *after* setup
+                    
+                    // Schedule punchline 1.5s after setup
+                    setTimeout(() => {
+                        appendMessage(data.punchline, 'bot');
+                    }, 1500); 
+
+                }, 7000); // 7-second delay for the setup
+                
+            } catch (error) {
+                console.error("Joke Error:", error);
+                scheduleBotResponse("Sorry, I couldn't think of a joke right now.", status);
+            }
+        }
+
+        /**
+         * Fetches a recipe from TheMealDB.
+         * @param {string} dish - The dish to search for.
+         */
+        async function fetchRecipe(dish) {
+            const status = `Finding a recipe for ${dish}...`;
+            console.log("Recipe: Searching for:", dish);
+            showBotActivity(status);
+            try {
+                const response = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${dish}`);
+                if (!response.ok) throw new Error('API failed');
+                
+                const data = await response.json();
+                const meal = data.meals ? data.meals[0] : null;
+
+                if (meal) {
+                    // 1. Build Ingredients List
+                    let ingredients = '<ul>';
+                    for (let i = 1; i <= 20; i++) {
+                        const ing = meal[`strIngredient${i}`];
+                        const measure = meal[`strMeasure${i}`];
+                        if (ing && ing.trim() !== "") {
+                            ingredients += `<li>${ing} (${measure})</li>`;
+                        }
+                    }
+                    ingredients += '</ul>';
+
+                    // 2. Format Instructions
+                    const instructions = '<p>' + meal.strInstructions.replace(/\r\n/g, '</p><p>') + '</p>';
+                    
+                    const recipeText = `
+                        <strong>Here's a recipe for ${meal.strMeal}:</strong>
+                        <br><strong>Ingredients:</strong>
+                        ${ingredients}
+                        <br><strong>Instructions:</strong>
+                        ${instructions}
+                    `;
+                    
+                    scheduleBotResponse(recipeText, status, meal.strMealThumb); // Send with image
+                } else {
+                    scheduleBotResponse(`Sorry, I couldn't find a recipe for "${dish}".`, status);
+                }
+            } catch (error) {
+                console.error("Recipe Error:", error);
+                scheduleBotResponse(`Sorry, I had trouble searching for that recipe.`, status);
+            }
+        }
+
+        /**
+         * Fetches a summary from Wikipedia.
+         * @param {string} query - The topic to search for.
+         */
+        async function fetchWikipedia(query) {
+            const status = `Searching the web for ${query}...`;
+            console.log("Wikipedia: Searching for:", query);
+            showBotActivity(status);
+            
+            const desiredLength = parseInt(lengthSlider.value);
+
+            try {
+                // Step 1: Search for the page to get the exact title and page ID
+                const searchResponse = await fetch(`https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&list=search&srsearch=${encodeURIComponent(query)}`);
+                if (!searchResponse.ok) throw new Error('Network error on search');
+                const searchData = await searchResponse.json();
+                
+                if (!searchData.query.search || searchData.query.search.length === 0) {
+                     console.log("Wikipedia (Step 1): No page title found.");
+                    throw new Error('No results found');
+                }
+                
+                const pageTitle = searchData.query.search[0].title;
+                console.log("Wikipedia (Step 1): Found page title:", pageTitle);
+
+                // Step 2: Fetch the extract and image for that *exact* page title
+                const pageResponse = await fetch(`https://en.wikipedia.org/w/api.php?origin=*&action=query&format=json&prop=extracts|pageimages&titles=${encodeURIComponent(pageTitle)}&exintro=true&explaintext=true&piprop=thumbnail&pithumbsize=300`);
+                if (!pageResponse.ok) throw new Error('Network error on page fetch');
+                const pageData = await pageResponse.json();
+                
+                const page = Object.values(pageData.query.pages)[0];
+                
+                if (page.extract) {
+                    console.log("Wikipedia (Step 2): Found extract.");
+                    let extract = page.extract;
+                    
+                    // Manually truncate to desired sentence length
+                    let sentences = extract.split('. ');
+                    if (sentences.length > desiredLength) {
+                        extract = sentences.slice(0, desiredLength).join('. ') + '.';
+                    }
+                    
+                    // Get the image URL
+                    const imageUrl = page.thumbnail ? page.thumbnail.source : null;
+                    
+                    // Paraphrase and append (paraphrase is async)
+                    const paraphrasedExtract = await paraphrase(extract);
+                    scheduleBotResponse(paraphrasedExtract, status, imageUrl);
+
+                } else {
+                    console.log("Wikipedia (Step 2): No valid extract found in response.");
+                    throw new Error('No extract found');
+                }
+
+            } catch (error) {
+                console.error("Wikipedia Error:", error);
+                scheduleBotResponse(`I couldn't find a Wikipedia page for "${query}".`, status);
+            }
+        }
+        
+        // --- Main Controller ---
+
+        /**
+         * The main "brain" of the bot. Decides what to do with the user's input.
+         */
+        async function processInput() {
+            let userInput = chatInput.value;
+            if (userInput.trim() === "") return;
+
+            appendMessage(userInput, 'user');
+            chatInput.value = ""; // Clear the input field
+
+            let normalizedInput = userInput.toLowerCase().trim();
+
+            // --- Priority 1: Simple Rules ---
+            if (rules[normalizedInput]) {
+                const response = getLengthResponse(rules[normalizedInput]);
+                scheduleBotResponse(response, "Thinking...");
+                return;
+            }
+
+            // --- Priority 2: Math ---
+            const mathResult = solveMath(userInput); // Use original input for symbols
+            if (mathResult) {
+                scheduleBotResponse(mathResult, "Calculating...");
+                return;
+            }
+            
+            // --- Priority 3: Date/Time ---
+            if (normalizedInput.includes("time")) {
+                const response = getLengthResponse(getTime());
+                scheduleBotResponse(response, "Checking the time...");
+                return;
+            }
+             if (normalizedInput.includes("date")) {
+                const response = getLengthResponse(getDate());
+                scheduleBotResponse(response, "Checking the date...");
+                return;
+            }
+            
+            // --- Priority 4: How-To Guides ---
+            if (normalizedInput.includes("how to") || normalizedInput.includes("help me")) {
+                 const guide = findHowTo(normalizedInput);
+                 if (guide) {
+                     scheduleBotResponse(`<strong>${guide.title}</strong>${guide.guide}`, "Finding that guide...");
+                     return;
+                 }
+            }
+
+            // --- Priority 5: Keyword Knowledge ---
+            for (const key in knowledge) {
+                if (normalizedInput.includes(key)) {
+                    const response = getLengthResponse(knowledge[key]);
+                    scheduleBotResponse(response, "Checking my files...");
+                    return;
+                }
+            }
+            
+            // --- Priority 6: API Triggers ---
+            
+            // Joke
+            if (normalizedInput.includes("joke")) {
+                fetchJoke(); // This function now handles its own delays
+                return;
+            }
+            
+            // How-To Recipe (More flexible)
+            if (normalizedInput.includes("recipe") || normalizedInput.includes("how to make")) {
+                const dish = getSearchQuery(normalizedInput, ["recipe", "how to make"]);
+                if (dish) {
+                    fetchRecipe(dish);
+                    return;
+                }
+            }
+            
+            // Weather (More flexible)
+            if (normalizedInput.includes("weather")) {
+                // Try to find a city name
+                const city = getSearchQuery(normalizedInput, ["weather", "what's", "what is", "like"]);
+                if (city) {
+                    fetchWeather(city);
+                    return;
+                } else {
+                    scheduleBotResponse("I can get the weather! Which city would you like to know about?", "Thinking...");
+                    return;
+                }
+            }
+
+            // Definition (More flexible)
+            if (normalizedInput.startsWith("what does") || normalizedInput.startsWith("define") || normalizedInput.startsWith("what's") || normalizedInput.startsWith("what is")) {
+                const word = getSearchQuery(normalizedInput, ["what does", "define", "what's", "what is", "mean"]);
+                if (word) {
+                    fetchDefinition(word);
+                    return;
+                }
+            }
+
+            // --- Priority 7: Web Search (Default Fallback) ---
+            // If no other rule matched, send to Wikipedia
+            const query = getSearchQuery(userInput); // Use original for proper nouns
+            if (query) {
+                fetchWikipedia(query);
+            } else {
+                scheduleBotResponse("I'm not sure how to respond to that. Can you try rephrasing?", "Thinking...");
+            }
+        }
+        
+        // --- Event Listeners ---
+        
+        // Navigation
+        launchButton.addEventListener('click', () => {
+            landingPage.style.display = 'none';
+            chatbotUI.style.display = 'block';
+        });
+
+        backButton.addEventListener('click', () => {
+            chatbotUI.style.display = 'none';
+            landingPage.style.display = 'block';
+        });
+
+        // Chat controls
+        sendButton.addEventListener('click', processInput);
+        chatInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                processInput();
+            }
+        });
+        
+        // Slider
+        lengthSlider.addEventListener('input', (e) => {
+            const length = e.target.value;
+            lengthValue.textContent = `${length}`;
+            if (length == 1) {
+                 lengthValue.textContent += " sentence";
+            } else {
+                lengthValue.textContent += " sentences";
+            }
+        });
+        
+        // Clear Chat
+        clearChatButton.addEventListener('click', () => {
+            chatLog.innerHTML = `
+                <div class="message-bubble bot-message">
+                    Chat history cleared! Ask me anything.
+                </div>
+            `;
+        });
+
+    </script>
+</body>
+</html>
+
